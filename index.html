@@ -1,0 +1,1496 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KN Academy — Technical Assessment Portal</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --border: #d9e2ec;
+      --text: #102a43;
+      --muted: #627d98;
+      --primary: #1a56db;
+      --primary-hover: #1344b3;
+      --primary-soft: #ebf2ff;
+      --danger: #d64545;
+      --danger-soft: #fde8e8;
+      --success: #0e9f6e;
+      --success-soft: #def7ec;
+      --code-bg: #f8fafc;
+      --font-sans: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: 'Fira Code', 'Consolas', 'Courier New', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand span { color: var(--text); font-weight: 600; font-size: 0.95rem; }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .home-btn {
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .home-btn:hover { border-color: var(--primary); color: var(--primary); }
+    select.set-select {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .timer-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #c3dafe;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .timer-badge.warning {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: #f8b4b4;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px;
+    }
+
+    /* Navigation Tabs */
+    .section-tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+    .card h2 {
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .card h3 {
+      font-size: 1rem;
+      margin: 16px 0 8px;
+      color: var(--text);
+    }
+    .card p { color: #334e68; font-size: 0.95rem; margin-bottom: 10px; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Test Cases */
+    .tc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .tc-box {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+    .tc-box .tc-label {
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    /* Code Editor */
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .lang-switch {
+      display: flex;
+      gap: 6px;
+    }
+    .lang-btn {
+      padding: 5px 14px;
+      border: 1px solid var(--border);
+      background: var(--code-bg);
+      color: var(--text);
+      border-radius: 5px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .code-area {
+      width: 100%;
+      min-height: 360px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      line-height: 1.55;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--code-bg);
+      color: #0b2545;
+      resize: vertical;
+      tab-size: 4;
+      outline: none;
+    }
+    .code-area:focus { border-color: var(--primary); background: #fff; }
+    .code-area[readonly] { background: #f0f4f8; color: #334e68; }
+
+    /* AI Assist Questions */
+    .q-block {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .q-title {
+      font-weight: 600;
+      font-size: 0.96rem;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .q-input {
+      width: 100%;
+      min-height: 85px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      resize: vertical;
+      outline: none;
+    }
+    .q-input:focus { border-color: var(--primary); }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      padding: 10px 22px;
+      border-radius: 7px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: background 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--code-bg); }
+    .btn-success { background: var(--success); color: #fff; }
+
+    /* Solution / Review Styling */
+    .mistake-box {
+      background: var(--danger-soft);
+      border: 1px solid #f8b4b4;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .mistake-box h4 {
+      color: var(--danger);
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+    .mistake-list {
+      list-style: none;
+      font-size: 0.88rem;
+      color: #7f1d1d;
+    }
+    .mistake-list li {
+      padding: 5px 0;
+      border-bottom: 1px dashed #f5b7b7;
+    }
+    .mistake-list li:last-child { border-bottom: none; }
+    .mistake-line {
+      font-family: var(--font-mono);
+      background: #fff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    .solution-box {
+      background: var(--success-soft);
+      border: 1px solid #84e1bc;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-top: 14px;
+    }
+    .solution-box h4 {
+      color: #046c4e;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+    pre.solution-code {
+      background: #ffffff;
+      border: 1px solid #bce3d2;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      overflow-x: auto;
+      color: #102a43;
+      line-height: 1.5;
+    }
+    .sample-ans {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: var(--primary-soft);
+      border-left: 4px solid var(--primary);
+      border-radius: 0 6px 6px 0;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+    }
+    .sample-ans strong { display: block; margin-bottom: 4px; color: var(--primary); }
+
+    .hidden { display: none !important; }
+    .badge-done {
+      display: inline-block;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      margin-left: 8px;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 30px;
+    }
+
+    /* Home */
+    .home-hero {
+      text-align: center;
+      padding: 42px 20px 28px;
+    }
+    .home-hero h1 {
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+    .home-hero p {
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .set-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      max-width: 850px;
+      margin: 0 auto;
+    }
+    .set-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 26px;
+      box-shadow: 0 8px 24px rgba(16, 42, 67, 0.06);
+    }
+    .set-card h2 { margin-bottom: 8px; }
+    .set-card p { color: var(--muted); margin-bottom: 18px; }
+    .set-card .btn { width: 100%; }
+    .tab-btn:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+      background: #e9eef4;
+      color: #829ab1;
+      border-color: #d9e2ec;
+    }
+    @media (max-width: 700px) {
+      .set-card-grid { grid-template-columns: 1fr; }
+      .topbar { align-items: flex-start; gap: 10px; }
+      .topbar-controls { flex-wrap: wrap; justify-content: flex-end; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      KN Academy <span>| Assessment Portal</span>
+    </div>
+    <div id="topbarControls" class="topbar-controls hidden">
+      <button class="home-btn" onclick="showHome()">Home</button>
+      <select id="setSelector" class="set-select" aria-label="Select Assessment Set"></select>
+      <div id="timerDisplay" class="timer-badge">20:00</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="homeView">
+      <div class="home-hero">
+        <h1>Choose Your Assessment Set</h1>
+        <p>Select a set to begin. Each set has a debugging section followed by a one-way AI Assist Coding section.</p>
+      </div>
+      <div class="set-card-grid">
+        <article class="set-card">
+          <h2>Set 1</h2>
+          <p>Debug a prefix-sum subarray counter, then explain a meeting-room scheduling solution to a blank AI.</p>
+          <button class="btn btn-primary" onclick="startSet(0)">Start Set 1</button>
+        </article>
+        <article class="set-card">
+          <h2>Set 2</h2>
+          <p>Debug valid bracket matching, then explain an in-place array rotation solution to a blank AI.</p>
+          <button class="btn btn-primary" onclick="startSet(1)">Start Set 2</button>
+        </article>
+        <article class="set-card">
+          <h2>Set 3</h2>
+          <p>Debug longest common prefix, then explain a two-sum hash-map solution to a blank AI.</p>
+          <button class="btn btn-primary" onclick="startSet(2)">Start Set 3</button>
+        </article>
+        <article class="set-card">
+          <h2>Set 4</h2>
+          <p>Debug binary search, then explain a valid-palindrome solution to a blank AI.</p>
+          <button class="btn btn-primary" onclick="startSet(3)">Start Set 4</button>
+        </article>
+        <article class="set-card">
+          <h2>Set 5</h2>
+          <p>Debug Fibonacci dynamic programming, then explain maximum-subarray Kadane's algorithm to a blank AI.</p>
+          <button class="btn btn-primary" onclick="startSet(4)">Start Set 5</button>
+        </article>
+      </div>
+    </section>
+
+    <div id="assessmentView" class="hidden">
+    <!-- Section Tabs -->
+    <div class="section-tabs">
+      <button id="tabDebug" class="tab-btn active" onclick="switchSection('debug')">
+        Section 1: Debugging (20 Mins)
+      </button>
+      <button id="tabAi" class="tab-btn" onclick="switchSection('ai')">
+        Section 2: AI Assist Coding
+      </button>
+    </div>
+
+    <!-- SECTION 1: DEBUGGING -->
+    <section id="sectionDebug">
+      <div class="split-grid">
+        <!-- Left: Problem Statement & Test Cases -->
+        <div class="card">
+          <h2>Problem Statement <span id="debugDoneBadge" class="badge-done hidden">Submitted</span></h2>
+          <p id="debugProblemText"></p>
+          <p style="font-size:0.86rem; color:var(--muted);"><strong>Constraints:</strong> <span id="debugConstraints"></span></p>
+
+          <h3>Test Cases</h3>
+          <div id="debugTestCases" class="tc-grid"></div>
+        </div>
+
+        <!-- Right: Code Editor -->
+        <div class="card">
+          <div class="editor-header">
+            <h2 style="margin:0;">Fix the Code</h2>
+            <div class="lang-switch">
+              <button id="btnCpp" class="lang-btn active" onclick="switchLanguage('cpp')">C++</button>
+              <button id="btnJava" class="lang-btn" onclick="switchLanguage('java')">Java</button>
+            </div>
+          </div>
+          <p style="font-size:0.85rem; color:var(--muted); margin-bottom:8px;">
+            Find and fix the bugs in the code below. You can switch between C++ and Java.
+          </p>
+          <textarea id="debugEditor" class="code-area" spellcheck="false"></textarea>
+        </div>
+      </div>
+
+      <!-- Post-Submit Solution Area for Debugging -->
+      <div id="debugSolutionPanel" class="card hidden">
+        <h2>Debugging Review &amp; Solution (<span id="reviewLangLabel">C++</span>)</h2>
+        <div class="mistake-box">
+          <h4>Mistakes Found in the Original Code</h4>
+          <ul id="mistakeList" class="mistake-list"></ul>
+        </div>
+        <div class="solution-box">
+          <h4>Correct Solution</h4>
+          <pre id="correctCodeBlock" class="solution-code"></pre>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-outline" onclick="resetCurrentCode()">Reset Code</button>
+        <button class="btn btn-primary" onclick="switchSection('ai')">Next: AI Assist Coding →</button>
+      </div>
+    </section>
+
+    <!-- SECTION 2: AI ASSIST CODING -->
+    <section id="sectionAi" class="hidden">
+      <div class="card">
+        <h2>Problem Statement <span id="aiDoneBadge" class="badge-done hidden">Submitted</span></h2>
+        <p id="aiProblemText"></p>
+        <p style="font-size:0.86rem; color:var(--muted);"><strong>Example:</strong> <span id="aiExample"></span></p>
+        <p style="font-size:0.86rem; color:var(--muted);"><strong>Constraints:</strong> <span id="aiConstraints"></span></p>
+        <h3>Test Cases</h3>
+        <div id="aiTestCases" class="tc-grid"></div>
+      </div>
+
+      <div class="card">
+        <h2>Approach &amp; Reasoning Questions</h2>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:16px;">
+          Answer the following questions clearly. Explain your logic, edge cases, and complexity as if guiding an AI coding assistant.
+        </p>
+        <div id="aiQuestionsContainer"></div>
+      </div>
+
+      <div id="aiSolutionPanel" class="card hidden">
+        <h2>AI Assist Coding Correct Solution</h2>
+        <div class="solution-box">
+          <h4>Short Explanation</h4>
+          <p id="aiSolutionExplanation" style="margin-bottom:12px;"></p>
+          <h4>Correct C++ Code</h4>
+          <pre id="aiCorrectCodeBlock" class="solution-code"></pre>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button id="backToDebugBtn" class="btn btn-outline hidden" onclick="switchSection('debug')">← Back to Debugging</button>
+        <button id="submitBtn" class="btn btn-success" onclick="submitAssessment()">Submit Assessment &amp; View Solutions</button>
+      </div>
+    </section>
+
+    <div class="footer-note">@KNACADEMYCOURSES — Modular Assessment Template</div>
+    </div>
+  </main>
+
+  <script>
+    /* =====================================================================
+       ADD NEW SETS HERE
+       Just copy one object inside QUESTION_SETS, change the id/label,
+       and paste your new Debugging & AI Assist questions.
+       ===================================================================== */
+    const QUESTION_SETS = [
+      {
+        id: "set-1",
+        label: "Set 1",
+        debugging: {
+          problem: "Given an integer array nums and an integer target, return the count of contiguous subarrays whose sum equals target.",
+          constraints: "1 <= nums.length <= 10^4, -1000 <= nums[i] <= 1000, -10^7 <= target <= 10^7",
+          testCases: [
+            { input: "nums = [1, 1, 1], target = 2", output: "2" },
+            { input: "nums = [1, 2, 3], target = 3", output: "2" },
+            { input: "nums = [1, -1, 0], target = 0", output: "3" },
+            { input: "nums = [3, 4, 7, 2, -3, 1, 4, 2], target = 7", output: "4" }
+          ],
+          cpp: {
+            buggyCode: `#include <vector>
+#include <unordered_map>
+using namespace std;
+
+int countSubarrays(vector<int>& nums, int target) {
+    unordered_map<int, int> freq;
+    freq[0] = 0; // Mistake line
+    int sum = 0, count = 0;
+
+    for (int i = 0; i <= nums.size(); i++) {
+        sum += nums[i];
+        if (freq.find(sum + target) != freq.end()) {
+            count += freq[sum + target];
+        }
+        freq[sum]++;
+    }
+    return count;
+}`,
+            mistakes: [
+              { line: "freq[0] = 0;", detail: "Should be freq[0] = 1 so subarrays starting from index 0 that equal target are counted." },
+              { line: "for (int i = 0; i <= nums.size(); i++)", detail: "Off-by-one out-of-bounds access. Condition must be i < nums.size()." },
+              { line: "sum + target", detail: "To find a subarray ending at i with sum == target, look up (sum - target), not (sum + target)." }
+            ],
+            correctCode: `#include <vector>
+#include <unordered_map>
+using namespace std;
+
+int countSubarrays(vector<int>& nums, int target) {
+    unordered_map<int, int> freq;
+    freq[0] = 1;
+    int sum = 0, count = 0;
+
+    for (int i = 0; i < nums.size(); i++) {
+        sum += nums[i];
+        if (freq.find(sum - target) != freq.end()) {
+            count += freq[sum - target];
+        }
+        freq[sum]++;
+    }
+    return count;
+}`
+          },
+          java: {
+            buggyCode: `import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int countSubarrays(int[] nums, int target) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        freq.put(0, 0);
+        int sum = 0, count = 0;
+
+        for (int i = 0; i <= nums.length; i++) {
+            sum += nums[i];
+            if (freq.containsKey(sum + target)) {
+                count += freq.get(sum + target);
+            }
+            freq.put(sum, freq.getOrDefault(sum, 0) + 1);
+        }
+        return count;
+    }
+}`,
+            mistakes: [
+              { line: "freq.put(0, 0);", detail: "Should be freq.put(0, 1) to account for subarrays starting at index 0." },
+              { line: "i <= nums.length", detail: "Causes ArrayIndexOutOfBoundsException. Condition must be i < nums.length." },
+              { line: "sum + target", detail: "Should check for (sum - target) because prefixSum[j] - prefixSum[i] = target." }
+            ],
+            correctCode: `import java.util.HashMap;
+import java.util.Map;
+
+class Solution {
+    public int countSubarrays(int[] nums, int target) {
+        Map<Integer, Integer> freq = new HashMap<>();
+        freq.put(0, 1);
+        int sum = 0, count = 0;
+
+        for (int i = 0; i < nums.length; i++) {
+            sum += nums[i];
+            if (freq.containsKey(sum - target)) {
+                count += freq.get(sum - target);
+            }
+            freq.put(sum, freq.getOrDefault(sum, 0) + 1);
+        }
+        return count;
+    }
+}`
+          }
+        },
+        aiAssist: {
+          problem: "Given an array of meeting time intervals where intervals[i] = [start, end], return the minimum number of conference rooms required so that no two overlapping meetings share the same room.",
+          example: "Input: [[0, 30], [5, 10], [15, 20]] → Output: 2",
+          constraints: "1 <= intervals.length <= 10^5, 0 <= start < end <= 10^9",
+          testCases: [
+            { input: "intervals = [[0,30],[5,10],[15,20]]", output: "2" },
+            { input: "intervals = [[7,10],[2,4],[5,8]]", output: "2" },
+            { input: "intervals = [[1,5],[5,10],[10,15]]", output: "1" },
+            { input: "intervals = [[1,2],[1,2],[1,2]]", output: "3" }
+          ],
+          correctCode: `#include <algorithm>
+#include <queue>
+#include <vector>
+using namespace std;
+
+int minMeetingRooms(vector<vector<int>>& intervals) {
+    if (intervals.empty()) return 0;
+    sort(intervals.begin(), intervals.end());
+    priority_queue<int, vector<int>, greater<int>> ends;
+    int maxRooms = 0;
+
+    for (const auto& interval : intervals) {
+        while (!ends.empty() && ends.top() <= interval[0])
+            ends.pop();
+        ends.push(interval[1]);
+        maxRooms = max(maxRooms, (int)ends.size());
+    }
+    return maxRooms;
+}`,
+          explanation: "Sort meetings by start time, then keep the earliest ending meeting at the top of a min-heap. If that end is less than or equal to the next start, reuse the room; otherwise add another room. The maximum heap size is the answer.",
+          questions: [
+            {
+              q: "1. Explain the question to a blank AI. What is the input, required output, and the main rule that must be followed?",
+              sampleAnswer: "The input is an array of meeting intervals, where each interval has a start and end time. The output is the minimum number of conference rooms needed. A room cannot host two meetings at the same time, but a meeting can start exactly when another meeting ends."
+            },
+            {
+              q: "2. Describe your complete approach step by step, as if the AI has no prior knowledge of the solution.",
+              sampleAnswer: "Sort intervals by start time. Use a min-heap containing end times of meetings currently using rooms. For each interval in sorted order, remove all end times less than or equal to the current start, because those rooms are free. Then add the current end time to the heap. The heap size is the number of rooms currently in use, and the maximum heap size is the answer."
+            },
+            {
+              q: "3. List all edge cases the AI must handle and how each one should be handled.",
+              sampleAnswer: "An empty interval array returns 0. A single interval returns 1. Two meetings with the same start time require separate rooms. A meeting starting exactly when another ends can reuse that room. Duplicate intervals overlap and require separate rooms. Very large start/end values should use a numeric type that supports them."
+            },
+            {
+              q: "4. Which data structure should the AI use, what should it store, and why?",
+              sampleAnswer: "Use a min-heap of end times. The heap's top is always the earliest ending meeting, so the AI can decide in O(1) whether a room is free. The heap size represents rooms currently occupied. Basic C++ syntax: priority_queue<int, vector<int>, greater<int>> ends; ends.top(); ends.push(value); ends.pop();"
+            },
+            {
+              q: "5. Give exact implementation instructions for the AI, including the comparison and update order.",
+              sampleAnswer: "Sort intervals by start time. Create an empty min-heap. For each interval: while the heap is not empty and heap.top() <= current.start, pop. Push current.end. Track the maximum heap size. The comparison must be <= because an end at the current start is not overlapping. Basic C++ syntax: sort(intervals.begin(), intervals.end()); for (const auto& interval : intervals) { while (!ends.empty() && ends.top() <= interval[0]) ends.pop(); ends.push(interval[1]); }"
+            },
+            {
+              q: "6. What are the time and space complexities, and how should the AI verify the solution?",
+              sampleAnswer: "Time is O(N log N) because sorting costs O(N log N) and heap operations cost O(log N). Space is O(N) for the sorted intervals and heap. Verify with empty input, one interval, exact-end/start reuse, complete overlap, and several nested overlaps."
+            }
+          ]
+        }
+      },
+
+      // --- EXAMPLE SET 2 (Replace or duplicate this block for more sets) ---
+      {
+        id: "set-2",
+        label: "Set 2",
+        debugging: {
+          problem: "Given a string s containing only '(', ')', '{', '}', '[' and ']', determine if the input string is valid (every opening bracket is closed by the same type in the correct order).",
+          constraints: "1 <= s.length <= 10^4",
+          testCases: [
+            { input: "s = \"()\"", output: "true" },
+            { input: "s = \"()[]{}\"", output: "true" },
+            { input: "s = \"(]\"", output: "false" },
+            { input: "s = \"([)]\"", output: "false" }
+          ],
+          cpp: {
+            buggyCode: `#include <stack>
+#include <string>
+using namespace std;
+
+bool isValid(string s) {
+    stack<char> st;
+    for (char c : s) {
+        if (c == '(' || c == '{' || c == '[') {
+            st.push(c);
+        } else {
+            char top = st.top();
+            st.pop();
+            if ((c == ')' && top != '(') ||
+                (c == '}' && top != '{') ||
+                (c == ']' && top != '[')) {
+                return true;
+            }
+        }
+    }
+    return true;
+}`,
+            mistakes: [
+              { line: "char top = st.top();", detail: "Missing empty stack check! If s starts with a closing bracket, calling st.top() causes undefined behavior/crash. Add if (st.empty()) return false;." },
+              { line: "return true; (inside mismatch if)", detail: "On bracket mismatch, it should return false, not true." },
+              { line: "return true; (at end)", detail: "Should return st.empty() so unclosed opening brackets like \"((\" return false." }
+            ],
+            correctCode: `#include <stack>
+#include <string>
+using namespace std;
+
+bool isValid(string s) {
+    stack<char> st;
+    for (char c : s) {
+        if (c == '(' || c == '{' || c == '[') {
+            st.push(c);
+        } else {
+            if (st.empty()) return false;
+            char top = st.top();
+            st.pop();
+            if ((c == ')' && top != '(') ||
+                (c == '}' && top != '{') ||
+                (c == ']' && top != '[')) {
+                return false;
+            }
+        }
+    }
+    return st.empty();
+}`
+          },
+          java: {
+            buggyCode: `import java.util.Stack;
+
+class Solution {
+    public boolean isValid(String s) {
+        Stack<Character> st = new Stack<>();
+        for (char c : s.toCharArray()) {
+            if (c == '(' || c == '{' || c == '[') {
+                st.push(c);
+            } else {
+                char top = st.pop();
+                if ((c == ')' && top != '(') ||
+                    (c == '}' && top != '{') ||
+                    (c == ']' && top != '[')) {
+                    return true;
+                }
+            }
+        }
+        return true;
+    }
+}`,
+            mistakes: [
+              { line: "char top = st.pop();", detail: "Missing empty stack check. Add if (st.isEmpty()) return false; before popping to prevent EmptyStackException." },
+              { line: "return true; (inside mismatch if)", detail: "Must return false when closing bracket doesn't match opening bracket." },
+              { line: "return true; (at end)", detail: "Must return st.isEmpty() to ensure no unclosed brackets remain." }
+            ],
+            correctCode: `import java.util.Stack;
+
+class Solution {
+    public boolean isValid(String s) {
+        Stack<Character> st = new Stack<>();
+        for (char c : s.toCharArray()) {
+            if (c == '(' || c == '{' || c == '[') {
+                st.push(c);
+            } else {
+                if (st.isEmpty()) return false;
+                char top = st.pop();
+                if ((c == ')' && top != '(') ||
+                    (c == '}' && top != '{') ||
+                    (c == ']' && top != '[')) {
+                    return false;
+                }
+            }
+        }
+        return st.isEmpty();
+    }
+}`
+          }
+        },
+        aiAssist: {
+          problem: "Given an array of integers nums and an integer k, rotate the array to the right by k steps in-place without using extra array space.",
+          example: "Input: nums = [1,2,3,4,5,6,7], k = 3 → Output: [5,6,7,1,2,3,4]",
+          constraints: "1 <= nums.length <= 10^5, -10^9 <= nums[i] <= 10^9, 0 <= k <= 10^9",
+          testCases: [
+            { input: "nums = [1,2,3,4,5,6,7], k = 3", output: "[5,6,7,1,2,3,4]" },
+            { input: "nums = [-1,-100,3,99], k = 2", output: "[3,99,-1,-100]" },
+            { input: "nums = [1,2,3], k = 4", output: "[3,1,2]" },
+            { input: "nums = [1], k = 0", output: "[1]" }
+          ],
+          correctCode: `#include <vector>
+using namespace std;
+
+void reverseRange(vector<int>& nums, int left, int right) {
+    while (left < right) {
+        swap(nums[left++], nums[right--]);
+    }
+}
+
+void rotate(vector<int>& nums, int k) {
+    int n = nums.size();
+    if (n == 0) return;
+    k %= n;
+    if (k == 0) return;
+    reverseRange(nums, 0, n - 1);
+    reverseRange(nums, 0, k - 1);
+    reverseRange(nums, k, n - 1);
+}`,
+          explanation: "Normalize k, reverse the whole array, reverse the first k elements, and reverse the remaining elements. These three reversals produce a right rotation in-place with constant extra space.",
+          questions: [
+            {
+              q: "1. Explain the question to a blank AI. What is the input, required output, and required constraint?",
+              sampleAnswer: "The input is an integer array nums and a non-negative rotation count k. The output is the same array rotated to the right by k steps. The rotation must happen in-place without allocating another array."
+            },
+            {
+              q: "2. Describe your complete approach step by step, as if the AI has no prior knowledge of the solution.",
+              sampleAnswer: "First normalize k with k %= n. Reverse the entire array. Reverse the first k elements. Reverse the remaining n-k elements. This produces a right rotation while using only constant extra space."
+            },
+            {
+              q: "3. List all edge cases the AI must handle and how each one should be handled.",
+              sampleAnswer: "Empty array: return immediately. One element: return immediately. k == 0: return immediately. k > n: normalize with k %= n. k is a multiple of n: normalized k becomes 0, so return without changing the array."
+            },
+            {
+              q: "4. Give exact implementation instructions for the helper function and the three reversals.",
+              sampleAnswer: "Implement reverse(nums, start, end) with left=start and right=end. While left < right, swap the values, increment left, and decrement right. Then call reverse(0,n-1), reverse(0,k-1), and reverse(k,n-1). Basic C++ syntax: void reverseRange(vector<int>& nums, int left, int right) { while (left < right) swap(nums[left++], nums[right--]); }"
+            },
+            {
+              q: "5. Explain how the AI should validate the result without using another array.",
+              sampleAnswer: "Use a small example and manually trace the three reversals. Verify k > n by normalizing it. Verify k == 0, empty array, one element, and a full multiple of n. Confirm the original array was changed in-place and no extra array was used. Basic C++ syntax: k %= n; if (n == 0) return; if (k == 0) return;"
+            },
+            {
+              q: "6. What are the time and space complexities, and why?",
+              sampleAnswer: "Time is O(N): each element participates in at most a constant number of swaps across the three reversals. Space is O(1): only two pointer variables and a temporary swap value are used."
+            }
+          ]
+        }
+      },
+      {
+        id: "set-3",
+              label: "Set 3",
+              debugging: {
+                problem: "Given an array of strings strs, return the longest common prefix string shared by all strings. Return an empty string when no common prefix exists.",
+                constraints: "1 <= strs.length <= 200, 0 <= strs[i].length <= 200",
+                testCases: [
+                  { input: "strs = [\"flower\",\"flow\",\"flight\"]", output: "\"fl\"" },
+                  { input: "strs = [\"dog\",\"racecar\",\"car\"]", output: "\"\"" },
+                  { input: "strs = [\"interspecies\",\"interstellar\",\"interstate\"]", output: "\"inters\"" },
+                  { input: "strs = [\"abc\"]", output: "\"abc\"" }
+                ],
+                cpp: {
+                  buggyCode: `#include <string>
+#include <vector>
+using namespace std;
+
+string longestCommonPrefix(vector<string>& strs) {
+    for (int i = 0; i <= strs[0].size(); i++) {
+              char c = strs[0][i];
+              for (int j = 1; j < strs.size(); j++) {
+                  if (strs[j][i] != c)
+                      return strs[0].substr(0, i);
+              }
+    }
+    return strs[0];
+}`,
+                  mistakes: [
+                    { line: "i <= strs[0].size()", detail: "The condition must be i < strs[0].size() to avoid reading the string terminator/out-of-bounds character." },
+                    { line: "strs[j][i] != c", detail: "The shorter string may not have position i. Check i >= strs[j].size() before reading it." }
+                  ],
+                  correctCode: `#include <string>
+#include <vector>
+using namespace std;
+
+string longestCommonPrefix(vector<string>& strs) {
+    for (int i = 0; i < strs[0].size(); i++) {
+              char c = strs[0][i];
+              for (int j = 1; j < strs.size(); j++) {
+                  if (i >= strs[j].size() || strs[j][i] != c)
+                      return strs[0].substr(0, i);
+              }
+    }
+    return strs[0];
+}`
+                },
+                java: {
+                  buggyCode: `class Solution {
+    public String longestCommonPrefix(String[] strs) {
+              for (int i = 0; i <= strs[0].length(); i++) {
+                  char c = strs[0].charAt(i);
+                  for (int j = 1; j < strs.length; j++) {
+                      if (strs[j].charAt(i) != c)
+                          return strs[0].substring(0, i);
+                  }
+              }
+              return strs[0];
+    }
+}`,
+                  mistakes: [
+                    { line: "i <= strs[0].length()", detail: "The condition must be i < strs[0].length() to avoid charAt out-of-bounds." },
+                    { line: "strs[j].charAt(i)", detail: "Check i >= strs[j].length() before charAt when a shorter string ends." }
+                  ],
+                  correctCode: `class Solution {
+    public String longestCommonPrefix(String[] strs) {
+              for (int i = 0; i < strs[0].length(); i++) {
+                  char c = strs[0].charAt(i);
+                  for (int j = 1; j < strs.length; j++) {
+                      if (i >= strs[j].length() || strs[j].charAt(i) != c)
+                          return strs[0].substring(0, i);
+                  }
+              }
+              return strs[0];
+    }
+}`
+                }
+              },
+              aiAssist: {
+                problem: "Given an array of integers nums and an integer target, return the indices of the two numbers that add up to target. Assume exactly one solution exists.",
+                example: "Input: nums = [2,7,11,15], target = 9 → Output: [0,1]",
+                constraints: "2 <= nums.length <= 10^5, -10^9 <= nums[i] <= 10^9, -2*10^9 <= target <= 2*10^9",
+                testCases: [
+                  { input: "nums = [2,7,11,15], target = 9", output: "[0,1]" },
+                  { input: "nums = [3,2,4], target = 6", output: "[1,2]" },
+                  { input: "nums = [3,3], target = 6", output: "[0,1]" },
+                  { input: "nums = [-3,4,3,90], target = 0", output: "[0,2]" }
+                ],
+                correctCode: `#include <unordered_map>
+#include <vector>
+using namespace std;
+
+vector<int> twoSum(vector<int>& nums, int target) {
+    unordered_map<int, int> seen;
+    for (int i = 0; i < (int)nums.size(); i++) {
+        int complement = target - nums[i];
+        if (seen.count(complement))
+            return {seen[complement], i};
+        seen[nums[i]] = i;
+    }
+    return {};
+}`,
+                explanation: "For each value, calculate the required complement and check the hash map first. If found, return the stored index and the current index; otherwise store the current value and index.",
+                questions: [
+                  { q: "1. Explain the question to a blank AI. What are the input, output, and uniqueness rule?", sampleAnswer: "The input is an integer array and target. The output is two distinct indices whose values sum to target. Exactly one valid pair exists." },
+                  { q: "2. Describe the complete approach step by step as if the AI has no prior knowledge.", sampleAnswer: "Create an empty hash map from value to index. Scan nums from left to right. For each value, compute complement = target - value. If complement is already in the map, return its index and the current index. Otherwise store the current value and index." },
+                  { q: "3. List all edge cases and how the AI should handle them.", sampleAnswer: "Handle duplicate values, negative numbers, target zero, and a pair using the same value twice. Do not use the same index twice. Empty/small arrays are not valid under constraints." },
+                  { q: "4. Explain which data structure to use, what it stores, and why.", sampleAnswer: "Use a hash map from integer value to index. It provides average O(1) lookup for the complement and preserves the index needed in the output. Basic C++ syntax: unordered_map<int,int> seen; seen.count(value); seen[value] = index;" },
+                  { q: "5. Give exact implementation instructions, including lookup/update order.", sampleAnswer: "For each index i, compute complement. Check the map first. If found, return [map[complement], i]. If not found, map.put(nums[i], i). Checking first allows duplicate values to be used at distinct indices. Basic C++ syntax: int complement = target - nums[i]; if (seen.count(complement)) return {seen[complement], i}; seen[nums[i]] = i;" },
+                  { q: "6. State complexities and validation cases.", sampleAnswer: "Time is O(N) average and space is O(N). Validate with a normal pair, duplicate values, negative values, target zero, and a pair near the end." }
+                ]
+              }
+            },
+
+            {
+              id: "set-4",
+              label: "Set 4",
+              debugging: {
+                problem: "Given a sorted integer array nums and a target, return the index of target using binary search. Return -1 when target does not exist.",
+                constraints: "1 <= nums.length <= 10^5, -10^9 <= nums[i], target <= 10^9",
+                testCases: [
+                  { input: "nums = [-1,0,3,5,9,12], target = 9", output: "4" },
+                  { input: "nums = [-1,0,3,5,9,12], target = 2", output: "-1" },
+                  { input: "nums = [5], target = 5", output: "0" },
+                  { input: "nums = [1,2,3,4], target = 1", output: "0" }
+                ],
+                cpp: {
+                  buggyCode: `#include <vector>
+using namespace std;
+
+int search(vector<int>& nums, int target) {
+    int left = 0, right = nums.size() - 1;
+    while (left <= right) {
+              int mid = left + (right - left) / 2;
+              if (nums[mid] == target) return mid;
+              if (nums[mid] < target) left = mid;
+              else right = mid;
+    }
+    return -1;
+}`,
+                  mistakes: [
+                    { line: "left = mid;", detail: "When target is larger, the midpoint cannot be the answer, so set left = mid + 1." },
+                    { line: "right = mid;", detail: "When target is smaller, set right = mid - 1 to exclude the midpoint." }
+                  ],
+                  correctCode: `#include <vector>
+using namespace std;
+
+int search(vector<int>& nums, int target) {
+    int left = 0, right = nums.size() - 1;
+    while (left <= right) {
+              int mid = left + (right - left) / 2;
+              if (nums[mid] == target) return mid;
+              if (nums[mid] < target) left = mid + 1;
+              else right = mid - 1;
+    }
+    return -1;
+}`
+                },
+                java: {
+                  buggyCode: `class Solution {
+    public int search(int[] nums, int target) {
+              int left = 0, right = nums.length - 1;
+              while (left <= right) {
+                  int mid = left + (right - left) / 2;
+                  if (nums[mid] == target) return mid;
+                  if (nums[mid] < target) left = mid;
+                  else right = mid;
+              }
+              return -1;
+    }
+}`,
+                  mistakes: [
+                    { line: "left = mid;", detail: "Set left = mid + 1 after confirming target is larger." },
+                    { line: "right = mid;", detail: "Set right = mid - 1 after confirming target is smaller." }
+                  ],
+                  correctCode: `class Solution {
+    public int search(int[] nums, int target) {
+              int left = 0, right = nums.length - 1;
+              while (left <= right) {
+                  int mid = left + (right - left) / 2;
+                  if (nums[mid] == target) return mid;
+                  if (nums[mid] < target) left = mid + 1;
+                  else right = mid - 1;
+              }
+              return -1;
+    }
+}`
+                }
+              },
+              aiAssist: {
+                problem: "Given a string s, determine whether it is a palindrome after converting all uppercase letters to lowercase and removing all non-alphanumeric characters.",
+                example: "Input: s = \"A man, a plan, a canal: Panama\" → Output: true",
+                constraints: "1 <= s.length <= 2*10^5, s contains printable ASCII characters",
+                testCases: [
+                  { input: "s = \"A man, a plan, a canal: Panama\"", output: "true" },
+                  { input: "s = \"race a car\"", output: "false" },
+                  { input: "s = \"0P\"", output: "false" },
+                  { input: "s = \".,\"", output: "true" }
+                ],
+                correctCode: `#include <cctype>
+#include <string>
+using namespace std;
+
+bool isPalindrome(string s) {
+    int left = 0, right = (int)s.size() - 1;
+    while (left < right) {
+        while (left < right && !isalnum((unsigned char)s[left])) left++;
+        while (left < right && !isalnum((unsigned char)s[right])) right--;
+        if (tolower((unsigned char)s[left]) !=
+            tolower((unsigned char)s[right])) return false;
+        left++;
+        right--;
+    }
+    return true;
+}`,
+                explanation: "Two pointers move inward. Each pointer skips non-alphanumeric characters, then the lowercase characters are compared. This avoids creating a cleaned string and uses constant extra space.",
+                questions: [
+                  { q: "1. Explain the question to a blank AI. What input is accepted and what output is required?", sampleAnswer: "The input is a string containing printable ASCII characters. Ignore non-alphanumeric characters and treat uppercase as lowercase. Return true if the remaining characters read the same forward and backward." },
+                  { q: "2. Describe the complete approach step by step.", sampleAnswer: "Use two pointers, left at 0 and right at n-1. Move left right while the character is non-alphanumeric. Move right left while non-alphanumeric. Compare lowercase versions. If different, return false. Otherwise move both pointers inward." },
+                  { q: "3. List all edge cases and handling rules.", sampleAnswer: "An empty string or a string containing only punctuation is a palindrome. Digits are alphanumeric. Uppercase/lowercase are equal. Unicode is not required by the ASCII constraint. Do not remove characters by building a new string unless allowed." },
+                  { q: "4. Explain the data structure or pointer strategy and why.", sampleAnswer: "Use two integer pointers and constant extra space. Each pointer moves inward, avoiding an extra cleaned string. Basic C++ syntax: int left = 0, right = (int)s.size() - 1; while (left < right) { ... left++; right--; }" },
+                  { q: "5. Give exact implementation instructions and comparison order.", sampleAnswer: "While left < right, skip non-alphanumeric at left and right. Convert both characters to lowercase. Compare; return false on mismatch. Increment left and decrement right. Return true. Basic C++ syntax: while (left < right && !isalnum((unsigned char)s[left])) left++; if (tolower((unsigned char)s[left]) != tolower((unsigned char)s[right])) return false;" },
+                  { q: "6. State complexities and validation cases.", sampleAnswer: "Time is O(N), space O(1). Validate with mixed punctuation, uppercase/lowercase, digits, only punctuation, and a near-palindrome." }
+                ]
+              }
+            },
+
+            {
+              id: "set-5",
+              label: "Set 5",
+              debugging: {
+                problem: "Given n, return the nth Fibonacci number with F(0)=0 and F(1)=1.",
+                constraints: "0 <= n <= 50",
+                testCases: [
+                  { input: "n = 2", output: "1" },
+                  { input: "n = 3", output: "2" },
+                  { input: "n = 10", output: "55" },
+                  { input: "n = 0", output: "0" }
+                ],
+                cpp: {
+                  buggyCode: `#include <vector>
+using namespace std;
+
+long long fib(int n) {
+    vector<long long> dp(n + 1);
+    dp[0] = 0;
+    dp[1] = 1;
+    for (int i = 2; i < n; i++)
+              dp[i] = dp[i - 1] + dp[i - 2];
+    return dp[n];
+}`,
+                  mistakes: [
+                    { line: "i < n", detail: "The loop condition must be i <= n so dp[n] is calculated." },
+                    { line: "dp[1] = 1;", detail: "This is unsafe for n = 0 because dp has size 1. Add an n == 0 return before setting dp[1]." }
+                  ],
+                  correctCode: `#include <vector>
+using namespace std;
+
+long long fib(int n) {
+    if (n == 0) return 0;
+    vector<long long> dp(n + 1);
+    dp[0] = 0;
+    dp[1] = 1;
+    for (int i = 2; i <= n; i++)
+              dp[i] = dp[i - 1] + dp[i - 2];
+    return dp[n];
+}`
+                },
+                java: {
+                  buggyCode: `class Solution {
+    public long fib(int n) {
+              long[] dp = new long[n + 1];
+              dp[0] = 0;
+              dp[1] = 1;
+              for (int i = 2; i <= n; i++)
+                  dp[i] = dp[i - 1] + dp[i - 2];
+              return dp[n];
+    }
+}`,
+                  mistakes: [
+                    { line: "dp[1] = 1;", detail: "n = 0 creates length 1, so dp[1] throws an exception. Add n == 0 handling." }
+                  ],
+                  correctCode: `class Solution {
+    public long fib(int n) {
+              if (n == 0) return 0;
+              long[] dp = new long[n + 1];
+              dp[0] = 0;
+              dp[1] = 1;
+              for (int i = 2; i <= n; i++)
+                  dp[i] = dp[i - 1] + dp[i - 2];
+              return dp[n];
+    }
+}`
+                }
+              },
+              aiAssist: {
+                problem: "Given an integer array nums, find the contiguous subarray with the largest sum and return its sum.",
+                example: "Input: nums = [-2,1,-3,4,-1,2,1,-5,4] → Output: 6",
+                constraints: "1 <= nums.length <= 10^5, -10^4 <= nums[i] <= 10^4",
+                testCases: [
+                  { input: "nums = [-2,1,-3,4,-1,2,1,-5,4]", output: "6" },
+                  { input: "nums = [1]", output: "1" },
+                  { input: "nums = [5,4,-1,7,8]", output: "23" },
+                  { input: "nums = [-2,-1]", output: "-1" }
+                ],
+                correctCode: `#include <algorithm>
+#include <vector>
+using namespace std;
+
+int maxSubArray(vector<int>& nums) {
+    int currentSum = nums[0], bestSum = nums[0];
+    for (int i = 1; i < (int)nums.size(); i++) {
+        currentSum = max(nums[i], currentSum + nums[i]);
+        bestSum = max(bestSum, currentSum);
+    }
+    return bestSum;
+}`,
+                explanation: "Kadane's algorithm decides at each element whether extending the previous subarray is better or starting a new subarray at the current value is better. bestSum remembers the maximum seen so far.",
+                questions: [
+                  { q: "1. Explain the question to a blank AI. What is the input, output, and subarray rule?", sampleAnswer: "The input is an integer array. Return the maximum sum of any contiguous non-empty subarray. The subarray must contain adjacent elements from the original array." },
+                  { q: "2. Describe Kadane's algorithm step by step.", sampleAnswer: "Keep currentSum and bestSum. For each value, currentSum = max(value, currentSum + value). Update bestSum = max(bestSum, currentSum). This decides whether to extend the previous subarray or start a new one." },
+                  { q: "3. List edge cases and handling rules.", sampleAnswer: "A single element is valid. All negative values require returning the largest negative value, not 0. Empty array is not valid under constraints. Integer overflow should be considered for large values." },
+                  { q: "4. Explain why the currentSum update is correct.", sampleAnswer: "If currentSum + value is smaller than value, the previous subarray only hurts the sum, so start at value. Otherwise extend the previous subarray. Basic C++ syntax: currentSum = max(nums[i], currentSum + nums[i]);" },
+                  { q: "5. Give exact implementation instructions and initialization.", sampleAnswer: "Initialize currentSum and bestSum to nums[0]. For each remaining value, update currentSum with max(value, currentSum+value), then update bestSum. Return bestSum. Basic C++ syntax: int currentSum = nums[0], bestSum = nums[0]; for (int i = 1; i < (int)nums.size(); i++) { currentSum = max(nums[i], currentSum + nums[i]); bestSum = max(bestSum, currentSum); }" },
+                  { q: "6. State complexities and validation cases.", sampleAnswer: "Time is O(N), space O(1). Validate with all negatives, one element, positive prefix, reset after a negative, and a large positive run." }
+                ]
+              }
+            }
+    ];
+
+    /* =====================================================================
+       PORTAL LOGIC (No need to edit below when adding new sets)
+       ===================================================================== */
+    let currentSetIdx = 0;
+    let aiUnlocked = false;
+    let currentLang = "cpp";
+    let isSubmitted = false;
+    let userCode = { cpp: "", java: "" };
+    let timerSeconds = 20 * 60;
+    let timerInterval = null;
+
+    const setSelector = document.getElementById("setSelector");
+    const timerDisplay = document.getElementById("timerDisplay");
+    const debugEditor = document.getElementById("debugEditor");
+
+    function init() {
+      // Populate set dropdown
+      setSelector.innerHTML = "";
+      QUESTION_SETS.forEach((set, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = set.label;
+        setSelector.appendChild(opt);
+      });
+
+      setSelector.addEventListener("change", (e) => {
+        loadSet(parseInt(e.target.value, 10));
+      });
+
+      debugEditor.addEventListener("input", () => {
+        userCode[currentLang] = debugEditor.value;
+      });
+
+      // Allow Tab key inside code editor
+      debugEditor.addEventListener("keydown", function (e) {
+        if (e.key === "Tab") {
+          e.preventDefault();
+          const start = this.selectionStart;
+          const end = this.selectionEnd;
+          this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+          this.selectionStart = this.selectionEnd = start + 4;
+          userCode[currentLang] = this.value;
+        }
+      });
+
+      showHome();
+    }
+
+    function loadSet(index) {
+      currentSetIdx = index;
+      isSubmitted = false;
+      currentLang = "cpp";
+      aiUnlocked = false;
+
+      const set = QUESTION_SETS[index];
+      userCode.cpp = set.debugging.cpp.buggyCode;
+      userCode.java = set.debugging.java.buggyCode;
+
+      // Reset UI badges & panels
+      document.getElementById("debugDoneBadge").classList.add("hidden");
+      document.getElementById("aiDoneBadge").classList.add("hidden");
+      document.getElementById("debugSolutionPanel").classList.add("hidden");
+      document.getElementById("aiSolutionPanel").classList.add("hidden");
+      document.getElementById("submitBtn").classList.remove("hidden");
+      debugEditor.removeAttribute("readonly");
+
+      // Load Debugging Section
+      document.getElementById("debugProblemText").textContent = set.debugging.problem;
+      document.getElementById("debugConstraints").textContent = set.debugging.constraints;
+
+      const tcContainer = document.getElementById("debugTestCases");
+      tcContainer.innerHTML = set.debugging.testCases
+        .map((tc, i) => `
+          <div class="tc-box">
+            <div class="tc-label">Test Case ${i + 1}</div>
+            <div><strong>In:</strong> ${escapeHtml(tc.input)}</div>
+            <div><strong>Out:</strong> ${escapeHtml(tc.output)}</div>
+          </div>
+        `).join("");
+
+      switchLanguage("cpp");
+
+      // Load AI Assist Section
+      document.getElementById("aiProblemText").textContent = set.aiAssist.problem;
+      document.getElementById("aiExample").textContent = set.aiAssist.example;
+      document.getElementById("aiConstraints").textContent = set.aiAssist.constraints;
+
+      const aiTcContainer = document.getElementById("aiTestCases");
+      aiTcContainer.innerHTML = set.aiAssist.testCases
+        .map((tc, i) => `
+          <div class="tc-box">
+            <div class="tc-label">Test Case ${i + 1}</div>
+            <div><strong>In:</strong> ${escapeHtml(tc.input)}</div>
+            <div><strong>Out:</strong> ${escapeHtml(tc.output)}</div>
+          </div>
+        `).join("");
+
+      const aiContainer = document.getElementById("aiQuestionsContainer");
+      aiContainer.innerHTML = set.aiAssist.questions
+        .map((item, i) => `
+          <div class="q-block">
+            <div class="q-title">${escapeHtml(item.q)}</div>
+            <textarea class="q-input" id="aiAns_${i}" placeholder="Type your approach/response here..."></textarea>
+            <div class="sample-ans hidden" id="aiSample_${i}">
+              <strong>Sample Approach Explanation:</strong>
+              ${escapeHtml(item.sampleAnswer)}
+            </div>
+          </div>
+        `).join("");
+
+      document.getElementById("homeView").classList.add("hidden");
+      document.getElementById("assessmentView").classList.remove("hidden");
+      document.getElementById("topbarControls").classList.remove("hidden");
+      document.getElementById("tabDebug").disabled = false;
+      document.getElementById("tabAi").disabled = false;
+      document.getElementById("backToDebugBtn").classList.add("hidden");
+      switchSection("debug");
+      startTimer();
+    }
+
+    function startSet(index) {
+      setSelector.value = String(index);
+      loadSet(index);
+    }
+
+    function showHome() {
+      clearInterval(timerInterval);
+      document.getElementById("homeView").classList.remove("hidden");
+      document.getElementById("assessmentView").classList.add("hidden");
+      document.getElementById("topbarControls").classList.add("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerSeconds = 20 * 60;
+      updateTimerDisplay();
+      timerDisplay.classList.remove("warning");
+
+      timerInterval = setInterval(() => {
+        if (isSubmitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+        timerSeconds--;
+        if (timerSeconds <= 0) {
+          timerSeconds = 0;
+          clearInterval(timerInterval);
+          submitAssessment();
+        }
+        if (timerSeconds <= 180) {
+          timerDisplay.classList.add("warning");
+        }
+        updateTimerDisplay();
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
+      const s = String(timerSeconds % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    function switchSection(section) {
+      const debugSec = document.getElementById("sectionDebug");
+      const aiSec = document.getElementById("sectionAi");
+      const tabDebug = document.getElementById("tabDebug");
+      const tabAi = document.getElementById("tabAi");
+
+      if (section === "debug" && aiUnlocked && !isSubmitted) {
+        return;
+      }
+
+      if (section === "debug") {
+        debugSec.classList.remove("hidden");
+        aiSec.classList.add("hidden");
+        tabDebug.classList.add("active");
+        tabAi.classList.remove("active");
+      } else {
+        aiUnlocked = true;
+        debugSec.classList.add("hidden");
+        aiSec.classList.remove("hidden");
+        tabDebug.classList.remove("active");
+        tabAi.classList.add("active");
+        if (!isSubmitted) {
+          tabDebug.disabled = true;
+          tabAi.disabled = true;
+        } else {
+          tabDebug.disabled = false;
+          tabAi.disabled = false;
+        }
+        document.getElementById("backToDebugBtn").classList.add("hidden");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      document.getElementById("btnCpp").classList.toggle("active", lang === "cpp");
+      document.getElementById("btnJava").classList.toggle("active", lang === "java");
+      debugEditor.value = userCode[lang];
+
+      if (isSubmitted) {
+        renderDebugSolution();
+      }
+    }
+
+    function resetCurrentCode() {
+      if (isSubmitted) return;
+      const set = QUESTION_SETS[currentSetIdx];
+      userCode[currentLang] = set.debugging[currentLang].buggyCode;
+      debugEditor.value = userCode[currentLang];
+    }
+
+    function submitAssessment() {
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      // Lock inputs
+      debugEditor.setAttribute("readonly", "true");
+      const set = QUESTION_SETS[currentSetIdx];
+      set.aiAssist.questions.forEach((_, i) => {
+        const input = document.getElementById(`aiAns_${i}`);
+        if (input) input.setAttribute("readonly", "true");
+        const sample = document.getElementById(`aiSample_${i}`);
+        if (sample) sample.classList.remove("hidden");
+      });
+
+      document.getElementById("debugDoneBadge").classList.remove("hidden");
+      document.getElementById("aiDoneBadge").classList.remove("hidden");
+      document.getElementById("debugSolutionPanel").classList.remove("hidden");
+      document.getElementById("aiSolutionPanel").classList.remove("hidden");
+      document.getElementById("submitBtn").classList.add("hidden");
+      document.getElementById("tabDebug").disabled = false;
+      document.getElementById("tabAi").disabled = false;
+
+      renderDebugSolution();
+      renderAiSolution();
+      switchSection("ai");
+    }
+
+    function renderDebugSolution() {
+      const langData = QUESTION_SETS[currentSetIdx].debugging[currentLang];
+      document.getElementById("reviewLangLabel").textContent = currentLang === "cpp" ? "C++" : "Java";
+
+      const mistakeList = document.getElementById("mistakeList");
+      mistakeList.innerHTML = langData.mistakes
+        .map(m => `<li><span class="mistake-line">${escapeHtml(m.line)}</span> — ${escapeHtml(m.detail)}</li>`)
+        .join("");
+
+      document.getElementById("correctCodeBlock").textContent = langData.correctCode;
+    }
+
+    function renderAiSolution() {
+      const aiData = QUESTION_SETS[currentSetIdx].aiAssist;
+      document.getElementById("aiSolutionExplanation").textContent = aiData.explanation;
+      document.getElementById("aiCorrectCodeBlock").textContent = aiData.correctCode;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
